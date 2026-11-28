@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e6195f">
+  <title>Alocando · Amo</title>
+  <style>
+    :root { --rosa: #e6195f; --texto: #1f2328; --suave: #6b7280; --borda: #e5e7eb; --fundo: #f3f4f6; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; font: 16px/1.3 system-ui, "Segoe UI", Roboto, sans-serif; background: var(--fundo); color: var(--texto); }
+    button, input { font: inherit; }
+
+    /* login */
+    .login { width: calc(100% - 32px); max-width: 380px; margin: 12vh auto 0; padding: 24px 20px; background: #fff; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+    .login h1 { margin: 0 0 4px; color: var(--rosa); font-size: 26px; }
+    .login p { margin: 0 0 18px; color: var(--suave); font-size: 14px; }
+    .login label { display: block; font-size: 13px; color: var(--suave); margin: 12px 0 4px; }
+    .login input { width: 100%; padding: 12px; border: 1px solid var(--borda); border-radius: 8px; font-size: 16px; }
+    .login button { width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 8px; background: var(--rosa); color: #fff; font-weight: 700; font-size: 17px; }
+    .login .erro { color: #dc2626; font-size: 14px; margin-top: 12px; }
+
+    /* topo */
+    .topo { position: sticky; top: 0; z-index: 5; background: var(--rosa); color: #fff; padding: 10px 14px 8px; }
+    .linha-topo { display: flex; align-items: center; gap: 10px; }
+    .titulo { font-weight: 800; font-size: 20px; }
+    .total { background: #fff; color: var(--rosa); font-weight: 800; border-radius: 999px; padding: 0 10px; font-size: 18px; }
+    .status { margin-left: auto; font-size: 12px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .ponto { width: 9px; height: 9px; border-radius: 50%; background: #86efac; }
+    .status.falha .ponto { background: #fca5a5; }
+    .filtros { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; }
+    .filtro { border: 2px solid #fff; background: transparent; color: #fff; border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+    .filtro.ativo { background: #fff; color: var(--rosa); }
+
+    /* lista */
+    main { padding: 8px 10px 30px; max-width: 900px; margin: 0 auto; }
+    .dir { margin: 14px 4px 6px; font-weight: 800; font-size: 14px; text-transform: uppercase; color: #9a3412; display: flex; justify-content: space-between; }
+    .card { background: #fff; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; border-left: 6px solid var(--cor); box-shadow: 0 1px 2px rgba(0,0,0,.05);
+      display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+    .num { font-weight: 800; font-size: 21px; }
+    .min { font-weight: 800; font-size: 19px; text-align: right; font-variant-numeric: tabular-nums; }
+    .min.alerta { color: #ea580c; } .min.critico { color: #dc2626; }
+    .loja { font-weight: 700; font-size: 13px; color: var(--cor); text-transform: uppercase; }
+    .est { font-size: 12px; color: var(--suave); text-align: right; }
+    .cli { grid-column: 1 / -1; font-size: 15px; color: #374151; }
+    .novo { animation: flash 1.2s ease 2; }
+    @keyframes flash { 50% { background: #fde68a; } }
+    .vazio { text-align: center; color: var(--suave); padding: 40px 0; font-size: 17px; }
+    .rodape { text-align: center; margin-top: 18px; }
+    .sair { border: 0; background: none; color: var(--suave); text-decoration: underline; font-size: 13px; }
+
+    /* telas largas (computador): 2 ou 3 colunas */
+    @media (min-width: 760px) {
+      main { max-width: 1400px; }
+      .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 14px; align-items: start; }
+    }
+  </style>
+</head>
+<body>
+  <section id="tela-login" class="login" hidden>
+    <h1>Alocando</h1>
+    <p>Pedidos procurando entregador nas lojas Amo. Entre com o mesmo login do painel do Amo.</p>
+    <form id="form-login">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password" required>
+      <button type="submit" id="entrar">Entrar</button>
+      <div class="erro" id="erro-login" hidden></div>
+    </form>
+  </section>
+
+  <section id="tela-lista" hidden>
+    <header class="topo">
+      <div class="linha-topo">
+        <span class="titulo">Alocando</span><span class="total" id="total">0</span>
+        <span class="status" id="status"><span class="ponto"></span>…</span>
+      </div>
+      <div class="filtros" id="filtros"></div>
+    </header>
+    <main>
+      <div id="lista"></div>
+      <div class="rodape"><button class="sair" id="sair">Sair deste aparelho</button></div>
+    </main>
+  </section>
+
+<script>
+/* Página só de consulta: mostra os pedidos "procurando entregador" das lojas do Amo.
+ * Não altera nada no Amo. O acesso fica salvo só neste aparelho. */
+const API = "https://api.amo.delivery";
+const INTERVALO_MS = 5000;
+const CORES = ["#e6195f", "#2563eb", "#16a34a", "#d97706", "#7c3aed", "#0891b2", "#6b7280", "#be123c"];
+const ALOCANDO = { allocating: "procurando", waiting_accept: "aguardando aceite", reallocating: "realocando" };
+const DIRECOES = { N: "Norte", S: "Sul", E: "Leste", W: "Oeste", L: "Leste", O: "Oeste" };
+const ORDEM_DIR = ["Norte", "Sul", "Leste", "Oeste", "Sem direção"];
+const CAMPOS = ["order", "user.name", "delivery_type", "delivery_status", "created_at", "scheduled_at", "status", "delivery_compass_direction"];
+const DEMO = /[?&]demo\b/.test(location.search);
+
+const $ = (s) => document.querySelector(s);
+let token = ler("alocando_token");
+let lojas = [];
+let pedidos = [];
+let conhecidos = null;
+let filtro = ler("alocando_filtro") || "Todas";
+let carregando = false;
+
+function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function gravar(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* ignora */ } }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function dataISO(d) { const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+function direcao(p) { const d = String(p.delivery_compass_direction || "").trim().toUpperCase(); return DIRECOES[d] || "Sem direção"; }
+function minutos(p) { return Math.max(0, Math.round((Date.now() - new Date(p.scheduled_at || p.created_at)) / 60000)); }
+function cliente(p) { return String((p.user && p.user.name) || "").trim().split(/\s+/).slice(0, 2).join(" "); }
+
+class ErroLogin extends Error {}
+async function api(caminho, opcoes = {}) {
+  const r = await fetch(API + caminho, {
+    method: opcoes.method || "GET",
+    headers: { Accept: "application/json", "Content-Type": "application/json", "Api-Version": "4", "Client-Type": "panel",
+      ...(token ? { Authorization: "Bearer " + token } : {}) },
+    body: opcoes.body ? JSON.stringify(opcoes.body) : undefined,
+  });
+  if (r.status === 401 && token) throw new ErroLogin();
+  let dados = null; try { dados = await r.json(); } catch (e) { /* vazio */ }
+  if (!r.ok) throw new Error((dados && dados.message) || "Erro " + r.status);
+  return dados;
+}
+
+/* ---------- login ---------- */
+function mostrarLogin(msg) {
+  $("#tela-lista").hidden = true; $("#tela-login").hidden = false;
+  $("#erro-login").hidden = !msg; $("#erro-login").textContent = msg || "";
+}
+$("#form-login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#entrar").disabled = true; $("#entrar").textContent = "Entrando…"; $("#erro-login").hidden = true;
+  try {
+    token = null;
+    const r = await api("/users/login", { method: "POST", body: { email: $("#email").value.trim(), password: $("#senha").value } });
+    token = r && (r.token || (r.data && r.data.token));
+    if (!token) throw new Error("Login não aceito.");
+    gravar("alocando_token", token);
+    $("#senha").value = "";
+    iniciar();
+  } catch (err) {
+    mostrarLogin("Não foi possível entrar: confira e-mail e senha.");
+  } finally {
+    $("#entrar").disabled = false; $("#entrar").textContent = "Entrar";
+  }
+});
+$("#sair").addEventListener("click", () => { if (confirm("Sair deste aparelho?")) { token = null; lojas = []; gravar("alocando_token", null); mostrarLogin(); } });
+
+/* ---------- dados ---------- */
+async function carregarLojas() {
+  const acessos = await api("/users/me/accesses?scope=establishment");
+  const lista = (Array.isArray(acessos) ? acessos : acessos.docs || []).filter((a) => a.active !== false);
+  lojas = lista.map((a, i) => {
+    const est = Array.isArray(a.establishment) ? a.establishment[0] : a.establishment;
+    return { id: a.establishment_id || (est && est._id), nome: String((est && est.company) || "Loja").split(" - ")[0].trim(), cor: CORES[i % CORES.length] };
+  });
+}
+async function daLoja(loja, status) {
+  const antes = new Date(); antes.setDate(antes.getDate() - 2);
+  const q = new URLSearchParams({ status, start_at: dataISO(antes), end_at: dataISO(new Date()), sort: "-order", limit: "100" });
+  CAMPOS.forEach((c) => q.append("fields", c));
+  const r = await api(`/establishments/${loja.id}/orders?${q}`);
+  return (r.docs || []).map((p) => ({ ...p, _loja: loja }));
+}
+async function atualizar() {
+  if (carregando || !token) return;
+  carregando = true;
+  try {
+    if (!lojas.length) await carregarLojas();
+    // confirmados procurando entregador + enviados que o suporte realocou
+    const res = await Promise.all(lojas.flatMap((l) => [daLoja(l, "confirmed"), daLoja(l, "sent")]));
+    const novos = res.flat().filter((p) => ALOCANDO[p.delivery_status] && (!p.delivery_type || p.delivery_type === "delivery"));
+    const ids = new Set(novos.map((p) => p._id));
+    const recem = conhecidos ? new Set(novos.filter((p) => !conhecidos.has(p._id)).map((p) => p._id)) : new Set();
+    conhecidos = ids; pedidos = novos;
+    desenhar(recem);
+    status(true, "ao vivo " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+  } catch (e) {
+    if (e instanceof ErroLogin) { token = null; gravar("alocando_token", null); mostrarLogin("O acesso expirou. Entre de novo."); }
+    else status(false, "sem conexão…");
+  } finally { carregando = false; }
+}
+function status(ok, t) { const s = $("#status"); s.className = "status" + (ok ? "" : " falha"); s.innerHTML = `<span class="ponto"></span>${esc(t)}`; }
+
+/* ---------- tela ---------- */
+function desenhar(recem = new Set()) {
+  const cont = {}; pedidos.forEach((p) => { const d = direcao(p); cont[d] = (cont[d] || 0) + 1; });
+  const opcoes = ["Todas", ...ORDEM_DIR.filter((d) => cont[d])];
+  if (!opcoes.includes(filtro)) filtro = "Todas";
+  $("#filtros").innerHTML = opcoes.map((d) =>
+    `<button class="filtro ${d === filtro ? "ativo" : ""}" data-dir="${esc(d)}">${esc(d)} ${d === "Todas" ? pedidos.length : cont[d]}</button>`).join("");
+  const lista = pedidos.filter((p) => filtro === "Todas" || direcao(p) === filtro)
+    .sort((a, b) => new Date(a.scheduled_at || a.created_at) - new Date(b.scheduled_at || b.created_at));
+  $("#total").textContent = pedidos.length;
+  if (!lista.length) { $("#lista").innerHTML = `<div class="vazio">Nenhum pedido procurando entregador 🎉</div>`; return; }
+  const secoes = ORDEM_DIR.map((d) => {
+    const itens = lista.filter((p) => direcao(p) === d);
+    if (!itens.length) return "";
+    return `<div><div class="dir"><span>${esc(d)}</span><span>${itens.length}</span></div>${itens.map((p) => {
+      const m = minutos(p);
+      return `<div class="card ${recem.has(p._id) ? "novo" : ""}" style="--cor:${p._loja.cor}">
+        <span class="num">#${esc(p.order)}</span><span class="min ${m >= 35 ? "critico" : m >= 20 ? "alerta" : ""}">${m} min</span>
+        <span class="loja">${esc(p._loja.nome)}</span><span class="est">${esc(ALOCANDO[p.delivery_status])}</span>
+        <span class="cli">${esc(cliente(p))}</span>
+      </div>`; }).join("")}</div>`;
+  }).join("");
+  $("#lista").innerHTML = `<div class="grade">${secoes}</div>`;
+}
+$("#filtros").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-dir]"); if (!b) return;
+  filtro = b.dataset.dir; gravar("alocando_filtro", filtro); desenhar();
+});
+
+function iniciar() {
+  $("#tela-login").hidden = true; $("#tela-lista").hidden = false;
+  atualizar();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) atualizar(); });
+setInterval(atualizar, INTERVALO_MS);
+
+/* ---------- demonstração (abra com ?demo): pedidos fictícios, nada vai para o Amo ---------- */
+if (DEMO) {
+  const nomes = ["Siciliana", "Santo Delivery", "Divina Pizza", "Villa Veneza", "Santa Pizza", "Original Pizzas", "Original Burgers"];
+  const pn = ["Ana", "Bruno", "Carla", "Diego", "Helena", "Igor", "Juliana", "Lucas", "Paula", "Rafael"], sn = ["Souza", "Lima", "Pereira", "Volf", "Maestri"];
+  let s = 3; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const base = Date.now(); const fake = {};
+  nomes.forEach((n, i) => { fake["L" + i] = []; });
+  for (let k = 0; k < 24; k++) {
+    const l = "L" + Math.floor(rnd() * 7);
+    fake[l].push({ _id: "d" + k, order: 677000 + k * 7, status: rnd() < .15 ? "sent" : "confirmed", created_at: new Date(base - rnd() * 50 * 60000).toISOString(),
+      user: { name: pn[Math.floor(rnd() * 10)] + " " + sn[Math.floor(rnd() * 5)] }, delivery_type: "delivery",
+      delivery_status: ["allocating", "allocating", "waiting_accept", "reallocating"][Math.floor(rnd() * 4)], delivery_compass_direction: ["N", "S", "E", "W"][Math.floor(rnd() * 4)] });
+  }
+  const json = (x, st = 200) => new Response(JSON.stringify(x), { status: st, headers: { "Content-Type": "application/json" } });
+  window.fetch = async (url, opt = {}) => {
+    const u = new URL(url);
+    if (u.pathname === "/users/login") return json({ token: "DEMO" });
+    if (u.pathname.includes("/accesses")) return json(nomes.map((n, i) => ({ active: true, establishment_id: "L" + i, establishment: [{ company: n }] })));
+    const m = u.pathname.match(/establishments\/(\w+)\/orders/);
+    if (m) return json({ docs: fake[m[1]].filter((p) => p.status === u.searchParams.get("status")) });
+    return json({});
+  };
+}
+
+token ? iniciar() : mostrarLogin();
+</script>
+</body>
+</html>
