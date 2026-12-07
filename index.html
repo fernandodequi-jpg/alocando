@@ -97,7 +97,7 @@ const CORES = ["#e6195f", "#2563eb", "#16a34a", "#d97706", "#7c3aed", "#0891b2",
 const ALOCANDO = { allocating: "procurando", waiting_accept: "aguardando aceite", reallocating: "realocando" };
 const DIRECOES = { N: "Norte", S: "Sul", E: "Leste", W: "Oeste", L: "Leste", O: "Oeste" };
 const ORDEM_DIR = ["Norte", "Sul", "Leste", "Oeste", "Sem direção"];
-const CAMPOS = ["order", "user.name", "delivery_type", "delivery_status", "created_at", "scheduled_at", "status", "delivery_compass_direction"];
+const CAMPOS = ["order", "user.name", "delivery_type", "delivery_status", "created_at", "scheduled_at", "status", "delivery_compass_direction", "delivery_address.neighborhood"];
 const DEMO = /[?&]demo\b/.test(location.search);
 
 const $ = (s) => document.querySelector(s);
@@ -115,6 +115,7 @@ function dataISO(d) { const p = (n) => String(n).padStart(2, "0"); return `${d.g
 function direcao(p) { const d = String(p.delivery_compass_direction || "").trim().toUpperCase(); return DIRECOES[d] || "Sem direção"; }
 function minutos(p) { return Math.max(0, Math.round((Date.now() - new Date(p.scheduled_at || p.created_at)) / 60000)); }
 function cliente(p) { return String((p.user && p.user.name) || "").trim().split(/\s+/).slice(0, 2).join(" "); }
+function bairro(p) { return String((p.delivery_address && p.delivery_address.neighborhood) || "").trim(); }
 
 class ErroLogin extends Error {}
 async function api(caminho, opcoes = {}) {
@@ -213,7 +214,7 @@ function desenhar(recem = new Set()) {
       return `<div class="card ${p.delivery_status === "waiting_accept" ? "aguardando" : ""} ${recem.has(p._id) ? "novo" : ""}" style="--cor:${p._loja.cor}">
         <span class="num">#${esc(p.order)}</span><span class="min ${m >= 35 ? "critico" : m >= 20 ? "alerta" : ""}">${m} min</span>
         <span class="loja">${esc(p._loja.nome)}</span><span class="est">${esc(ALOCANDO[p.delivery_status])}</span>
-        <span class="cli">${esc(cliente(p))}</span>
+        <span class="cli">${bairro(p) ? `📍 <b>${esc(bairro(p))}</b>` : esc(cliente(p))}</span>
       </div>`; }).join("")}</div>`;
   }).join("");
   $("#lista").innerHTML = `<div class="grade">${secoes}</div>`;
@@ -232,15 +233,16 @@ setInterval(atualizar, INTERVALO_MS);
 
 /* ---------- demonstração (abra com ?demo): pedidos fictícios, nada vai para o Amo ---------- */
 if (DEMO) {
-  const nomes = ["Siciliana", "Santo Delivery", "Divina Pizza", "Villa Veneza", "Santa Pizza", "Original Pizzas", "Original Burgers"];
+  const nomes = ["Siciliana", "Santo Delivery", "Divina Pizza", "Villa Veneza", "Santa Pizza", "Original Pizzas", "Original Burgers", "Kingz Pizza"];
   const pn = ["Ana", "Bruno", "Carla", "Diego", "Helena", "Igor", "Juliana", "Lucas", "Paula", "Rafael"], sn = ["Souza", "Lima", "Pereira", "Volf", "Maestri"];
   let s = 3; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
   const base = Date.now(); const fake = {};
   nomes.forEach((n, i) => { fake["L" + i] = []; });
   for (let k = 0; k < 24; k++) {
-    const l = "L" + Math.floor(rnd() * 7);
+    const l = "L" + Math.floor(rnd() * nomes.length);
     fake[l].push({ _id: "d" + k, order: 677000 + k * 7, status: rnd() < .15 ? "sent" : "confirmed", created_at: new Date(base - rnd() * 50 * 60000).toISOString(),
       user: { name: pn[Math.floor(rnd() * 10)] + " " + sn[Math.floor(rnd() * 5)] }, delivery_type: "delivery",
+      delivery_address: { neighborhood: ["Centro", "Efapi", "Passo dos Fortes", "Presidente Médici", "Jardim Itália", "Palmital"][Math.floor(rnd() * 6)] },
       delivery_status: ["allocating", "allocating", "waiting_accept", "reallocating"][Math.floor(rnd() * 4)], delivery_compass_direction: ["N", "S", "E", "W"][Math.floor(rnd() * 4)] });
   }
   const json = (x, st = 200) => new Response(JSON.stringify(x), { status: st, headers: { "Content-Type": "application/json" } });
