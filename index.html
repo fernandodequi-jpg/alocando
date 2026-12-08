@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e6195f">
-  <title>Alocando · Amo</title>
+  <title>Entregas disponíveis · Amo</title>
   <style>
     :root { --rosa: #e6195f; --texto: #1f2328; --suave: #6b7280; --borda: #e5e7eb; --fundo: #f3f4f6; }
     * { box-sizing: border-box; }
@@ -21,42 +21,54 @@
     .login button { width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 8px; background: var(--rosa); color: #fff; font-weight: 700; font-size: 17px; }
     .login .erro { color: #dc2626; font-size: 14px; margin-top: 12px; }
 
-    /* topo */
-    .topo { position: sticky; top: 0; z-index: 5; background: var(--rosa); color: #fff; padding: 10px 14px 8px; }
-    .linha-topo { display: flex; align-items: center; gap: 10px; }
-    .titulo { font-weight: 800; font-size: 20px; }
-    .total { background: #fff; color: var(--rosa); font-weight: 800; border-radius: 999px; padding: 0 10px; font-size: 18px; }
-    .status { margin-left: auto; font-size: 12px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
-    .ponto { width: 9px; height: 9px; border-radius: 50%; background: #86efac; }
-    .status.falha .ponto { background: #fca5a5; }
-    .filtros { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; }
-    .filtro { border: 2px solid #fff; background: transparent; color: #fff; border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: 14px; white-space: nowrap; }
-    .filtro.ativo { background: #fff; color: var(--rosa); }
+    /* Painel dos entregadores: 4 colunas fixas (Norte, Sul, Leste, Oeste). Tudo em px:
+       o zoom do Chrome (Ctrl + / Ctrl -) aumenta tudo junto. No celular as colunas ficam uma embaixo da outra. */
+    .topo { position: relative; background: #1E293B; color: #fff; padding: 10px 20px; text-align: center; }
+    .titulo { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: .5px; }
+    .status { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 13px; color: #CBD5E1; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .ponto { width: 10px; height: 10px; border-radius: 50%; background: #4ADE80; }
+    .status.falha .ponto { background: #F87171; }
+    .faixa-aloc { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 10px 0 6px; }
+    .faixa-aloc .rot { font-size: 30px; font-weight: 800; text-transform: uppercase; color: #334155; }
+    .total { min-width: 56px; text-align: center; background: var(--rosa); color: #fff; font-size: 30px; font-weight: 800; border-radius: 999px; padding: 0 16px; }
 
-    /* lista */
-    main { padding: 8px 10px 30px; max-width: 900px; margin: 0 auto; }
-    .dir { margin: 14px 4px 6px; font-weight: 800; font-size: 14px; text-transform: uppercase; color: #9a3412; display: flex; justify-content: space-between; }
-    .card { background: #fff; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; border-left: 6px solid var(--cor); box-shadow: 0 1px 2px rgba(0,0,0,.05);
-      display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
-    .num { font-weight: 800; font-size: 21px; }
-    .min { font-weight: 800; font-size: 19px; text-align: right; font-variant-numeric: tabular-nums; }
-    .min.alerta { color: #ea580c; } .min.critico { color: #dc2626; }
-    .loja { font-weight: 700; font-size: 13px; color: var(--cor); text-transform: uppercase; }
-    .est { font-size: 12px; color: var(--suave); text-align: right; }
-    .cli { grid-column: 1 / -1; font-size: 15px; color: #374151; }
+    /* 4 colunas fixas */
+    main { padding: 6px 12px 12px; }
+    .quadro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .col { background: #E2E8F0; border-radius: 10px; overflow: hidden; }
+    .col h2 { margin: 0; background: #1E293B; color: #fff; font-size: 30px; font-weight: 800; text-transform: uppercase; padding: 8px 10px; display: flex; justify-content: center; align-items: center; gap: 12px; }
+    .col h2 .n { background: #fff; color: #1E293B; border-radius: 999px; min-width: 44px; padding: 0 12px; font-size: 26px; text-align: center; }
+    .lista { padding: 8px; }
+    .traco { text-align: center; color: #94A3B8; font-size: 30px; padding: 14px 0; }
+
+    /* cartão: número e bairro grandes, loja pequena */
+    .card { background: #fff; border-left: 10px solid var(--cor); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.08);
+      display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 10px; }
+    .num { font-size: 44px; font-weight: 800; letter-spacing: .5px; font-variant-numeric: tabular-nums; }
+    .min { font-size: 18px; font-weight: 700; color: #475569; font-variant-numeric: tabular-nums; }
+    .min.alerta { color: #EA580C; } .min.critico { color: #DC2626; }
+    .bairro { grid-column: 1 / -1; font-size: 32px; font-weight: 700; color: #0F172A; line-height: 1.15; overflow-wrap: anywhere; }
+    .loja { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--cor); text-transform: uppercase; margin-top: 2px; }
     /* aguardando aceite de um entregador: não dá para alocar outro no momento */
-    .card.aguardando { background: rgba(250, 204, 21, .45); }
-    .card.aguardando .est { color: #713f12; font-weight: 700; }
+    .card.aguardando { background: #FEF08A; }
+    .est { font-weight: 800; color: #713F12; }
     .novo { animation: flash 1.2s ease 2; }
     @keyframes flash { 50% { background: #fde68a; } }
-    .vazio { text-align: center; color: var(--suave); padding: 40px 0; font-size: 17px; }
+    .sem-direcao { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .sem-direcao .rot { font-size: 22px; font-weight: 800; color: #334155; text-transform: uppercase; margin-right: 6px; }
+    .sem-direcao .card { margin: 0; min-width: 300px; }
+    .vazio { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 60vh; padding: 20px; font-size: 64px; font-weight: 800; color: #64748B; }
     .rodape { text-align: center; margin-top: 18px; }
     .sair { border: 0; background: none; color: var(--suave); text-decoration: underline; font-size: 13px; }
 
-    /* telas largas (computador): 2 ou 3 colunas */
-    @media (min-width: 760px) {
-      main { max-width: 1400px; }
-      .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 14px; align-items: start; }
+    /* celular: colunas uma embaixo da outra, fontes menores */
+    @media (max-width: 759px) {
+      .quadro { grid-template-columns: 1fr; }
+      .titulo { font-size: 22px; } .status { position: static; transform: none; justify-content: center; margin-top: 4px; }
+      .faixa-aloc .rot, .total { font-size: 22px; }
+      .col h2 { font-size: 22px; } .col h2 .n { font-size: 20px; }
+      .num { font-size: 30px; } .bairro { font-size: 22px; }
+      .vazio { font-size: 30px; min-height: 40vh; }
     }
   </style>
 </head>
@@ -76,12 +88,10 @@
 
   <section id="tela-lista" hidden>
     <header class="topo">
-      <div class="linha-topo">
-        <span class="titulo">Alocando</span><span class="total" id="total">0</span>
-        <span class="status" id="status"><span class="ponto"></span>…</span>
-      </div>
-      <div class="filtros" id="filtros"></div>
+      <h1 class="titulo">Entregas disponíveis</h1>
+      <span class="status" id="status"><span class="ponto"></span>…</span>
     </header>
+    <div class="faixa-aloc"><span class="rot">Alocando</span><span class="total" id="total">0</span></div>
     <main>
       <div id="lista"></div>
       <div class="rodape"><button class="sair" id="sair">Sair deste aparelho</button></div>
@@ -96,7 +106,11 @@ const INTERVALO_MS = 5000;
 const CORES = ["#e6195f", "#2563eb", "#16a34a", "#d97706", "#7c3aed", "#0891b2", "#6b7280", "#be123c"];
 const ALOCANDO = { allocating: "procurando", waiting_accept: "aguardando aceite", reallocating: "realocando" };
 const DIRECOES = { N: "Norte", S: "Sul", E: "Leste", W: "Oeste", L: "Leste", O: "Oeste" };
-const ORDEM_DIR = ["Norte", "Sul", "Leste", "Oeste", "Sem direção"];
+const COLUNAS = ["Norte", "Sul", "Leste", "Oeste"];
+// mesma cor de cada loja do gestor
+const PALETA = [[/sicilian/i, "#993B3B"], [/santo/i, "#1E40AF"], [/divina/i, "#1E5631"], [/villa|veneza/i, "#A15C1C"],
+  [/santa/i, "#4C3575"], [/original pizza/i, "#155E75"], [/burger/i, "#475569"], [/kingz|king/i, "#702446"]];
+function corDaLoja(nome, i) { const p = PALETA.find(([re]) => re.test(nome)); return p ? p[1] : CORES[i % CORES.length]; }
 const CAMPOS = ["order", "user.name", "delivery_type", "delivery_status", "created_at", "scheduled_at", "status", "delivery_compass_direction", "delivery_address.neighborhood"];
 const DEMO = /[?&]demo\b/.test(location.search);
 
@@ -105,7 +119,6 @@ let token = ler("alocando_token");
 let lojas = [];
 let pedidos = [];
 let conhecidos = null;
-let filtro = ler("alocando_filtro") || "Todas";
 let carregando = false;
 
 function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -165,7 +178,8 @@ async function carregarLojas() {
   const lista = (Array.isArray(acessos) ? acessos : acessos.docs || []).filter((a) => a.active !== false);
   lojas = lista.map((a, i) => {
     const est = Array.isArray(a.establishment) ? a.establishment[0] : a.establishment;
-    return { id: a.establishment_id || (est && est._id), nome: String((est && est.company) || "Loja").split(" - ")[0].trim(), cor: CORES[i % CORES.length] };
+    const nome = String((est && est.company) || "Loja").split(" - ")[0].trim();
+    return { id: a.establishment_id || (est && est._id), nome, cor: corDaLoja(nome, i) };
   });
 }
 async function daLoja(loja, status) {
@@ -196,33 +210,29 @@ async function atualizar() {
 function status(ok, t) { const s = $("#status"); s.className = "status" + (ok ? "" : " falha"); s.innerHTML = `<span class="ponto"></span>${esc(t)}`; }
 
 /* ---------- tela ---------- */
-function desenhar(recem = new Set()) {
-  const cont = {}; pedidos.forEach((p) => { const d = direcao(p); cont[d] = (cont[d] || 0) + 1; });
-  const opcoes = ["Todas", ...ORDEM_DIR.filter((d) => cont[d])];
-  if (!opcoes.includes(filtro)) filtro = "Todas";
-  $("#filtros").innerHTML = opcoes.map((d) =>
-    `<button class="filtro ${d === filtro ? "ativo" : ""}" data-dir="${esc(d)}">${esc(d)} ${d === "Todas" ? pedidos.length : cont[d]}</button>`).join("");
-  const lista = pedidos.filter((p) => filtro === "Todas" || direcao(p) === filtro)
-    .sort((a, b) => new Date(a.scheduled_at || a.created_at) - new Date(b.scheduled_at || b.created_at));
-  $("#total").textContent = pedidos.length;
-  if (!lista.length) { $("#lista").innerHTML = `<div class="vazio">Nenhum pedido procurando entregador 🎉</div>`; return; }
-  const secoes = ORDEM_DIR.map((d) => {
-    const itens = lista.filter((p) => direcao(p) === d);
-    if (!itens.length) return "";
-    return `<div><div class="dir"><span>${esc(d)}</span><span>${itens.length}</span></div>${itens.map((p) => {
-      const m = minutos(p);
-      return `<div class="card ${p.delivery_status === "waiting_accept" ? "aguardando" : ""} ${recem.has(p._id) ? "novo" : ""}" style="--cor:${p._loja.cor}">
-        <span class="num">#${esc(p.order)}</span><span class="min ${m >= 35 ? "critico" : m >= 20 ? "alerta" : ""}">${m} min</span>
-        <span class="loja">${esc(p._loja.nome)}</span><span class="est">${esc(ALOCANDO[p.delivery_status])}</span>
-        <span class="cli">${bairro(p) ? `📍 <b>${esc(bairro(p))}</b>` : esc(cliente(p))}</span>
-      </div>`; }).join("")}</div>`;
-  }).join("");
-  $("#lista").innerHTML = `<div class="grade">${secoes}</div>`;
+// 4 colunas fixas (Norte, Sul, Leste, Oeste), mais atrasado em cima; número e bairro grandes
+function card(p, recem) {
+  const m = minutos(p);
+  const aguardando = p.delivery_status === "waiting_accept";
+  return `<div class="card ${aguardando ? "aguardando" : ""} ${recem.has(p._id) ? "novo" : ""}" style="--cor:${p._loja.cor}">
+    <span class="num">${esc(p.order)}</span><span class="min ${m >= 35 ? "critico" : m >= 20 ? "alerta" : ""}">${m} min</span>
+    <span class="bairro">${esc(bairro(p) || cliente(p) || "—")}</span>
+    <span class="loja">${esc(p._loja.nome)}${aguardando ? ' · <span class="est">aguardando aceite</span>' : ""}</span>
+  </div>`;
 }
-$("#filtros").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-dir]"); if (!b) return;
-  filtro = b.dataset.dir; gravar("alocando_filtro", filtro); desenhar();
-});
+function desenhar(recem = new Set()) {
+  const lista = [...pedidos].sort((a, b) => new Date(a.scheduled_at || a.created_at) - new Date(b.scheduled_at || b.created_at));
+  $("#total").textContent = lista.length;
+  if (!lista.length) { $("#lista").innerHTML = `<div class="vazio">Nenhum pedido procurando entregador</div>`; return; }
+  const colunas = COLUNAS.map((d) => {
+    const itens = lista.filter((p) => direcao(p) === d);
+    return `<section class="col"><h2>${esc(d)} <span class="n">${itens.length}</span></h2>
+      <div class="lista">${itens.length ? itens.map((p) => card(p, recem)).join("") : `<div class="traco">—</div>`}</div></section>`;
+  }).join("");
+  const sem = lista.filter((p) => direcao(p) === "Sem direção");
+  $("#lista").innerHTML = `<div class="quadro">${colunas}</div>` +
+    (sem.length ? `<div class="sem-direcao"><span class="rot">Sem direção</span>${sem.map((p) => card(p, recem)).join("")}</div>` : "");
+}
 
 function iniciar() {
   $("#tela-login").hidden = true; $("#tela-lista").hidden = false;
