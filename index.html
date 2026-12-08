@@ -21,54 +21,56 @@
     .login button { width: 100%; margin-top: 18px; padding: 13px; border: 0; border-radius: 8px; background: var(--rosa); color: #fff; font-weight: 700; font-size: 17px; }
     .login .erro { color: #dc2626; font-size: 14px; margin-top: 12px; }
 
-    /* Painel dos entregadores: 4 colunas fixas (Norte, Sul, Leste, Oeste). Tudo em px:
-       o zoom do Chrome (Ctrl + / Ctrl -) aumenta tudo junto. No celular as colunas ficam uma embaixo da outra. */
-    .topo { position: relative; background: #1E293B; color: #fff; padding: 10px 20px; text-align: center; }
-    .titulo { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: .5px; }
-    .status { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 13px; color: #CBD5E1; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    /* Painel dos entregadores ("modo TV"): SEMPRE 4 colunas lado a lado (Norte, Sul, Leste, Oeste).
+       NÃO precisa de zoom: o tamanho é automático. O número do pedido cresce até ocupar a largura da
+       coluna e, quando há muitos pedidos, tudo encolhe junto para caber na tela sem rolar.
+       --f = tamanho do número do pedido (calculado em ajustar()); o resto é proporcional a ele. */
+    :root { --f: 40px; }
+    .topo { position: relative; background: #1E293B; color: #fff; padding: .6vh 20px; text-align: center; }
+    .titulo { margin: 0; font-size: clamp(16px, min(5vh, 3.2vw), 60px); font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+    .status { position: absolute; right: 12px; top: 4px; font-size: 12px; color: #CBD5E1; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .ponto { width: 10px; height: 10px; border-radius: 50%; background: #4ADE80; }
     .status.falha .ponto { background: #F87171; }
-    .faixa-aloc { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 10px 0 6px; }
-    .faixa-aloc .rot { font-size: 30px; font-weight: 800; text-transform: uppercase; color: #334155; }
-    .total { min-width: 56px; text-align: center; background: var(--rosa); color: #fff; font-size: 30px; font-weight: 800; border-radius: 999px; padding: 0 16px; }
+    .faixa-aloc { display: flex; justify-content: center; align-items: center; gap: .5em; padding: .8vh 0 .5vh; font-size: clamp(16px, min(4.5vh, 2.8vw), 54px); }
+    .faixa-aloc .rot { font-weight: 800; text-transform: uppercase; color: #334155; }
+    .total { min-width: 1.8em; text-align: center; background: var(--rosa); color: #fff; font-weight: 800; border-radius: 999px; padding: 0 .5em; }
 
     /* 4 colunas fixas */
-    main { padding: 6px 12px 12px; }
-    .quadro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .col { background: #E2E8F0; border-radius: 10px; overflow: hidden; }
-    .col h2 { margin: 0; background: #1E293B; color: #fff; font-size: 30px; font-weight: 800; text-transform: uppercase; padding: 8px 10px; display: flex; justify-content: center; align-items: center; gap: 12px; }
-    .col h2 .n { background: #fff; color: #1E293B; border-radius: 999px; min-width: 44px; padding: 0 12px; font-size: 26px; text-align: center; }
-    .lista { padding: 8px; }
-    .traco { text-align: center; color: #94A3B8; font-size: 30px; padding: 14px 0; }
+    main { padding: 0 clamp(4px, .8vw, 12px) 6px; }
+    .quadro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, .8vw, 12px); }
+    .col { background: #E2E8F0; border-radius: 10px; overflow: hidden; min-width: 0; }
+    .col h2 { margin: 0; background: #1E293B; color: #fff; font-size: clamp(13px, min(4.2vh, 2.6vw), 50px); font-weight: 800; text-transform: uppercase; padding: .3em 4px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px .4em; }
+    .col h2 .n { background: #fff; color: #1E293B; border-radius: 999px; min-width: 1.5em; padding: 0 .4em; font-size: .85em; text-align: center; }
+    /* --k = quantos cartões lado a lado dentro de cada coluna (1 a 3, escolhido em ajustar()) */
+    .lista { padding: clamp(3px, .5vw, 8px); display: grid; grid-template-columns: repeat(var(--k, 1), minmax(0, 1fr)); gap: max(4px, calc(var(--f) * .1)); align-content: start; }
+    .traco { grid-column: 1 / -1; text-align: center; color: #94A3B8; font-size: calc(var(--f) * .6); padding: .2em 0; }
 
-    /* cartão: número e bairro grandes, loja pequena */
-    .card { background: #fff; border-left: 10px solid var(--cor); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.08);
-      display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 10px; }
-    .num { font-size: 44px; font-weight: 800; letter-spacing: .5px; font-variant-numeric: tabular-nums; }
-    .min { font-size: 18px; font-weight: 700; color: #475569; font-variant-numeric: tabular-nums; }
+    /* cartão: número (linha inteira) e bairro grandes; embaixo loja pequena e minutos */
+    .card { background: #fff; border-left: max(4px, calc(var(--f) * .12)) solid var(--cor); border-radius: 8px;
+      padding: calc(var(--f) * .08) calc(var(--f) * .18); box-shadow: 0 1px 2px rgba(0,0,0,.08);
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; }
+    .num { grid-column: 1 / -1; font-size: var(--f); font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; line-height: 1.05; white-space: nowrap; }
+    .bairro { grid-column: 1 / -1; font-size: calc(var(--f) * .6); font-weight: 700; color: #0F172A; line-height: 1.1; overflow-wrap: anywhere; }
+    .loja { font-size: max(10px, calc(var(--f) * .22)); font-weight: 600; color: var(--cor); text-transform: uppercase; margin-top: 2px; overflow-wrap: break-word; min-width: 0; }
+    .min { font-size: max(11px, calc(var(--f) * .3)); font-weight: 700; color: #475569; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .min.alerta { color: #EA580C; } .min.critico { color: #DC2626; }
-    .bairro { grid-column: 1 / -1; font-size: 32px; font-weight: 700; color: #0F172A; line-height: 1.15; overflow-wrap: anywhere; }
-    .loja { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--cor); text-transform: uppercase; margin-top: 2px; }
     /* aguardando aceite de um entregador: não dá para alocar outro no momento */
     .card.aguardando { background: #FEF08A; }
     .est { font-weight: 800; color: #713F12; }
     .novo { animation: flash 1.2s ease 2; }
     @keyframes flash { 50% { background: #fde68a; } }
-    .sem-direcao { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .sem-direcao .rot { font-size: 22px; font-weight: 800; color: #334155; text-transform: uppercase; margin-right: 6px; }
-    .sem-direcao .card { margin: 0; min-width: 300px; }
-    .vazio { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 60vh; padding: 20px; font-size: 64px; font-weight: 800; color: #64748B; }
-    .rodape { text-align: center; margin-top: 18px; }
-    .sair { border: 0; background: none; color: var(--suave); text-decoration: underline; font-size: 13px; }
+    .sem-direcao { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .sem-direcao .rot { font-size: calc(var(--f) * .45); font-weight: 800; color: #334155; text-transform: uppercase; margin-right: 6px; }
+    .sem-direcao .card { margin: 0; width: min(calc(var(--f) * 6), 100%); }
+    .vazio { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 70vh; padding: 20px; font-size: clamp(26px, min(7vw, 11vh), 140px); font-weight: 800; color: #64748B; text-transform: uppercase; line-height: 1.15; }
+    /* "Sair" discreto no canto, para não ocupar espaço da tela */
+    .rodape { position: fixed; left: 8px; bottom: 4px; }
+    .sair { border: 0; background: none; color: var(--suave); text-decoration: underline; font-size: 12px; opacity: .5; }
 
-    /* celular: colunas uma embaixo da outra, fontes menores */
-    @media (max-width: 759px) {
-      .quadro { grid-template-columns: 1fr; }
-      .titulo { font-size: 22px; } .status { position: static; transform: none; justify-content: center; margin-top: 4px; }
-      .faixa-aloc .rot, .total { font-size: 22px; }
-      .col h2 { font-size: 22px; } .col h2 .n { font-size: 20px; }
-      .num { font-size: 30px; } .bairro { font-size: 22px; }
-      .vazio { font-size: 30px; min-height: 40vh; }
+    /* muito estreita (celular): loja e minutos um embaixo do outro; o amarelo já indica "aguardando aceite" */
+    @media (max-width: 600px) {
+      .loja, .min { grid-column: 1 / -1; }
+      .loja .sep, .loja .est { display: none; }
     }
   </style>
 </head>
@@ -215,9 +217,9 @@ function card(p, recem) {
   const m = minutos(p);
   const aguardando = p.delivery_status === "waiting_accept";
   return `<div class="card ${aguardando ? "aguardando" : ""} ${recem.has(p._id) ? "novo" : ""}" style="--cor:${p._loja.cor}">
-    <span class="num">${esc(p.order)}</span><span class="min ${m >= 35 ? "critico" : m >= 20 ? "alerta" : ""}">${m} min</span>
+    <span class="num">${esc(p.order)}</span>
     <span class="bairro">${esc(bairro(p) || cliente(p) || "—")}</span>
-    <span class="loja">${esc(p._loja.nome)}${aguardando ? ' · <span class="est">aguardando aceite</span>' : ""}</span>
+    <span class="loja">${esc(p._loja.nome)}${aguardando ? '<span class="sep"> · </span><span class="est">aguardando aceite</span>' : ""}</span><span class="min ${m >= 35 ? "critico" : m >= 20 ? "alerta" : ""}">${m} min</span>
   </div>`;
 }
 function desenhar(recem = new Set()) {
@@ -232,7 +234,35 @@ function desenhar(recem = new Set()) {
   const sem = lista.filter((p) => direcao(p) === "Sem direção");
   $("#lista").innerHTML = `<div class="quadro">${colunas}</div>` +
     (sem.length ? `<div class="sem-direcao"><span class="rot">Sem direção</span>${sem.map((p) => card(p, recem)).join("")}</div>` : "");
+  ajustar();
 }
+
+// Tamanho automático ("modo TV"): o número do pedido fica do maior tamanho que cabe na largura da
+// coluna; se os pedidos não cabem na altura da tela, diminui tudo aos poucos até caber (mínimo 16px).
+// No celular (tela estreita) só ajusta pela largura e a página rola normalmente.
+// Com muitos pedidos numa direção, testa 1, 2 ou 3 cartões lado a lado dentro da coluna e fica
+// com o arranjo que deixa o número maior.
+function ajustar() {
+  const raiz = document.documentElement;
+  const lista = document.querySelector(".lista");
+  if (!lista) return;
+  const nums = [...document.querySelectorAll(".num")];
+  const set = (f, k) => { raiz.style.setProperty("--f", f.toFixed(1) + "px"); raiz.style.setProperty("--k", k); };
+  const estoura = () => nums.some((n) => n.scrollWidth > n.clientWidth + 1) ||
+    (innerWidth > 600 && raiz.scrollHeight > innerHeight + 1);
+  const tentar = (k) => {
+    set(16, k);
+    const larg = (lista.clientWidth - 16 - 8 * (k - 1)) / k;
+    let f = Math.max(16, Math.min(larg / 4.1, innerHeight * 0.14));
+    set(f, k);
+    for (let i = 0; i < 40 && f > 16 && estoura(); i++) { f = Math.max(16, f * 0.94); set(f, k); }
+    return f;
+  };
+  let melhor = { f: tentar(1), k: 1 };
+  if (innerWidth > 600) for (const k of [2, 3]) { const f = tentar(k); if (f > melhor.f * 1.05) melhor = { f, k }; }
+  set(melhor.f, melhor.k);
+}
+let tReaj; addEventListener("resize", () => { clearTimeout(tReaj); tReaj = setTimeout(ajustar, 150); });
 
 function iniciar() {
   $("#tela-login").hidden = true; $("#tela-lista").hidden = false;
