@@ -43,6 +43,7 @@
     .col h2 .n { background: #fff; color: #1E293B; border-radius: 999px; min-width: 1.5em; padding: 0 .4em; font-size: .85em; text-align: center; }
     /* --k = quantos cartões lado a lado dentro de cada coluna (1 a 3, escolhido em ajustar()) */
     .lista { padding: clamp(3px, .5vw, 8px); display: grid; grid-template-columns: repeat(var(--k, 1), minmax(0, 1fr)); gap: max(4px, calc(var(--f) * .1)); align-content: start; }
+    .mais { grid-column: 1 / -1; text-align: center; color: #475569; font-weight: 800; font-size: max(14px, calc(var(--f) * .4)); padding: .1em 0; }
     .traco { grid-column: 1 / -1; text-align: center; color: #94A3B8; font-size: calc(var(--f) * .6); padding: .2em 0; }
 
     /* cartão: número (linha inteira) e bairro grandes; embaixo loja pequena e minutos */
@@ -213,6 +214,7 @@ function status(ok, t) { const s = $("#status"); s.className = "status" + (ok ? 
 
 /* ---------- tela ---------- */
 // 4 colunas fixas (Norte, Sul, Leste, Oeste), mais atrasado em cima; número e bairro grandes
+const MAX_POR_COLUNA = 4;
 function card(p, recem) {
   const m = minutos(p);
   const aguardando = p.delivery_status === "waiting_accept";
@@ -226,14 +228,17 @@ function desenhar(recem = new Set()) {
   const lista = [...pedidos].sort((a, b) => new Date(a.scheduled_at || a.created_at) - new Date(b.scheduled_at || b.created_at));
   $("#total").textContent = lista.length;
   if (!lista.length) { $("#lista").innerHTML = `<div class="vazio">Nenhum pedido procurando entregador</div>`; return; }
+  // No máximo MAX_POR_COLUNA cartões por direção (os mais atrasados); o resto espera a vez.
+  // Assim os números ficam sempre grandes, mesmo com muito pedido. O contador do título mostra o total.
+  const mais = (n) => n > MAX_POR_COLUNA ? `<div class="mais">+${n - MAX_POR_COLUNA} na fila</div>` : "";
   const colunas = COLUNAS.map((d) => {
     const itens = lista.filter((p) => direcao(p) === d);
     return `<section class="col"><h2>${esc(d)} <span class="n">${itens.length}</span></h2>
-      <div class="lista">${itens.length ? itens.map((p) => card(p, recem)).join("") : `<div class="traco">—</div>`}</div></section>`;
+      <div class="lista">${itens.length ? itens.slice(0, MAX_POR_COLUNA).map((p) => card(p, recem)).join("") + mais(itens.length) : `<div class="traco">—</div>`}</div></section>`;
   }).join("");
   const sem = lista.filter((p) => direcao(p) === "Sem direção");
   $("#lista").innerHTML = `<div class="quadro">${colunas}</div>` +
-    (sem.length ? `<div class="sem-direcao"><span class="rot">Sem direção</span>${sem.map((p) => card(p, recem)).join("")}</div>` : "");
+    (sem.length ? `<div class="sem-direcao"><span class="rot">Sem direção</span>${sem.slice(0, MAX_POR_COLUNA).map((p) => card(p, recem)).join("")}${mais(sem.length)}</div>` : "");
   ajustar();
 }
 
@@ -258,9 +263,8 @@ function ajustar() {
     for (let i = 0; i < 40 && f > 16 && estoura(); i++) { f = Math.max(16, f * 0.94); set(f, k); }
     return f;
   };
-  let melhor = { f: tentar(1), k: 1 };
-  if (innerWidth > 600) for (const k of [2, 3]) { const f = tentar(k); if (f > melhor.f * 1.05) melhor = { f, k }; }
-  set(melhor.f, melhor.k);
+  // Com no máximo 4 cartões por coluna, um embaixo do outro (k = 1) sempre deixa o número maior.
+  set(tentar(1), 1);
 }
 let tReaj; addEventListener("resize", () => { clearTimeout(tReaj); tReaj = setTimeout(ajustar, 150); });
 
